@@ -807,5 +807,67 @@
             }
         })();
     </script>
+    <button id="musicBtn" onclick="toggleSynthMusic()" style="
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 9999;
+  background: rgba(255, 77, 136, 0.9);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+">🔇 Play Music</button>
+
+<script>
+  let audioCtx = null;
+  let isPlaying = false;
+  let melodyTimer = null;
+  const musicBtn = document.getElementById("musicBtn");
+
+  const notes = [523.25, 659.25, 783.99, 659.25, 440.00, 523.25, 659.25, 523.25, 349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 587.33, 493.88];
+  let noteIndex = 0;
+
+  function playNextNote() {
+    if (!isPlaying || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = notes[noteIndex % notes.length];
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.55);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.55);
+    noteIndex++;
+  }
+
+  function startSynthMusic() {
+    if (isPlaying) return;
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    isPlaying = true;
+    musicBtn.textContent = "🎵 Pause";
+    playNextNote();
+    melodyTimer = setInterval(playNextNote, 500);
+  }
+
+  function toggleSynthMusic() {
+    if (isPlaying) {
+      isPlaying = false;
+      clearInterval(melodyTimer);
+      musicBtn.textContent = "🔇 Play Music";
+    } else {
+      startSynthMusic();
+    }
+  }
+
+  document.addEventListener("pointerdown", startSynthMusic, { once: true });
+</script>
 </body>
 </html>
