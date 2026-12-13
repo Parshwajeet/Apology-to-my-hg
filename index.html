@@ -807,7 +807,9 @@
             }
         })();
     </script>
-    <button id="musicBtn" src="song.mp3" style="
+    <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+<button id="musicBtn" onclick="toggleMusic()" style="
   position: fixed;
   bottom: 18px;
   right: 18px;
@@ -824,50 +826,31 @@
 ">🔇 Play Music</button>
 
 <script>
-  let audioCtx = null;
-  let isPlaying = false;
-  let melodyTimer = null;
+  const bgMusic = document.getElementById("bgMusic");
   const musicBtn = document.getElementById("musicBtn");
+  let musicStarted = false;
 
-  const notes = [523.25, 659.25, 783.99, 659.25, 440.00, 523.25, 659.25, 523.25, 349.23, 440.00, 523.25, 440.00, 392.00, 493.88, 587.33, 493.88];
-  let noteIndex = 0;
-
-  function playNextNote() {
-    if (!isPlaying || !audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = notes[noteIndex % notes.length];
-    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.55);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.55);
-    noteIndex++;
-  }
-
-  function startSynthMusic() {
-    if (isPlaying) return;
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    isPlaying = true;
-    musicBtn.textContent = "🎵 Pause";
-    playNextNote();
-    melodyTimer = setInterval(playNextNote, 500);
-  }
-
-  function toggleSynthMusic() {
-    if (isPlaying) {
-      isPlaying = false;
-      clearInterval(melodyTimer);
-      musicBtn.textContent = "🔇 Play Music";
-    } else {
-      startSynthMusic();
+  function startMusicOnFirstTap() {
+    if (!musicStarted) {
+      bgMusic.play().then(() => {
+        musicStarted = true;
+        musicBtn.textContent = "🎵 Pause";
+      }).catch(() => {});
     }
   }
 
-  document.addEventListener("pointerdown", startSynthMusic, { once: true });
+  function toggleMusic() {
+    if (bgMusic.paused) {
+      bgMusic.play();
+      musicStarted = true;
+      musicBtn.textContent = "🎵 Pause";
+    } else {
+      bgMusic.pause();
+      musicBtn.textContent = "🔇 Play Music";
+    }
+  }
+
+  document.addEventListener("pointerdown", startMusicOnFirstTap, { once: true });
 </script>
 </body>
 </html>
